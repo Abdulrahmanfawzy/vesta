@@ -1,11 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-
-@custom-variant dark (&:is(.dark *));
-
-
-@import "tailwindcss";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/open-sans";
 @import "@fontsource-variable/roboto";
@@ -13,6 +8,7 @@
 @import "@fontsource-variable/playfair-display";
 @import "@fontsource/tajawal/700.css";
 @import "@fontsource/crimson-text/600.css";
+@custom-variant dark (&:is(.dark *));
 
 @theme {
   --color-primary-50: #e8e8eb;
@@ -189,11 +185,11 @@
   --font-crimson: "Crimson Text", serif;
 }
 
-@layer base {
+/* @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
   }
-}
+} */
