@@ -17,7 +17,7 @@ export default function Sidebar() {
 
   return (
     <aside className="flex h-dvh w-34.5 shrink-0 flex-col items-center overflow-y-auto bg-primary py-6">
-      <Image src={logo} alt="Vesta" width={72} height={56} />
+      <Image src={logo} alt="Vesta" width={73} height={57} />
       <nav className="my-auto flex flex-col items-center gap-8">
         {links.map(({ href, label, icon: Icon }) => (
           <Link
