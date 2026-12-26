@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import ProfilePhoto from "./ProfilePhoto"
+import ProfilePhoto from "./ProfilePhoto";
 
 const FIELDS = [
   { name: "name", label: "Name", type: "text" },
@@ -27,21 +27,28 @@ export default function AccountForm() {
   }
 
   return (
-    <form onSubmit={save} className="mt-6 flex flex-col gap-8 lg:flex-row">
-      <ProfilePhoto />
-      <div className="grid flex-1 gap-5 md:grid-cols-2">
-        {FIELDS.map((f) => (
-          <label key={f.name} className="text-sm">
-            {f.label}
-            <input name={f.name} type={f.type}
-              className="mt-1 w-full rounded-lg bg-muted px-3 py-2.5 focus:outline-2 focus:outline-ring" />
-          </label>
-        ))}
-        <p role="status" className="text-center text-sm md:col-span-2">{message}</p>
-        <button className="justify-self-center rounded-lg bg-primary px-12 py-2.5 text-sm font-semibold text-primary-foreground md:col-span-2">
-          Save &amp; Continue
-        </button>
+    <form onSubmit={save} className="mt-12">
+      <div className="flex flex-col items-center gap-10 xl:flex-row xl:items-start xl:gap-24">
+        <ProfilePhoto />
+        <div className="grid w-full max-w-[904px] gap-x-11 gap-y-10 md:grid-cols-2">
+          {FIELDS.map((f) => (
+            <label key={f.name} className="text-2xl">
+              {f.label}
+              <input
+                name={f.name}
+                type={f.type}
+                className="mt-1 h-14 w-full rounded-[20px] bg-[#f2f2f2] px-5 text-lg focus:outline-2 focus:outline-ring"
+              />
+            </label>
+          ))}
+        </div>
       </div>
+
+      <p role="status" className="mt-6 min-h-6 text-center text-sm">{message}</p>
+
+      <button className="mx-auto mt-10 block h-14 w-full max-w-[342px] rounded-[18px] bg-[#171c36] text-xl font-bold text-white">
+        Save &amp; Continue
+      </button>
     </form>
   );
 }
