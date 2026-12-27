@@ -4,14 +4,10 @@ import { Package } from "lucide-react";
 import DataTable, { type Column } from "@/components/layout/table";
 import type { ReturnRequest } from "../types";
 import StatusBadge from "./StatusBadge";
+import { formatDate } from "../utils";
 
-// UTC keeps the date from shifting with the server time zone
-function formatDate(value: string) {
-  const date = new Date(value);
-  return `${date.getUTCDate()}-${date.getUTCMonth() + 1}-${date.getUTCFullYear()}`;
-}
-
-const columns: Column<ReturnRequest>[] = [
+// "query" keeps the current page and filter, so the details page can find the request
+const getColumns = (query: string): Column<ReturnRequest>[] => [
   {
     title: "Order Image",
     width: "12%",
@@ -33,17 +29,16 @@ const columns: Column<ReturnRequest>[] = [
     title: "Action",
     width: "12%",
     className: "pr-7",
-    render: (r) =>
-      r.status === "pending" ? (
-        <Link href={`/returns/requests/${r.id}`} className="border-b border-royal pb-1 text-royal">View Details</Link>
-      ) : (
-        "Viewed"
-      ),
+    render: (r) => (
+      <Link href={`/returns/requests/${r.id}?${query}`} className="border-b border-royal pb-1 text-royal">
+        View Details
+      </Link>
+    ),
   },
 ];
 
-export default function ReturnRequestsTable({ items }: { items: ReturnRequest[] }) {
+export default function ReturnRequestsTable({ items, query }: { items: ReturnRequest[]; query: string }) {
   return (
-    <DataTable columns={columns} rows={items} getRowKey={(r) => r.id} emptyMessage="No return requests found." />
+    <DataTable columns={getColumns(query)} rows={items} getRowKey={(r) => r.id} emptyMessage="No return requests found." />
   );
 }

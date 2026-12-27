@@ -18,6 +18,7 @@ export default function ReturnRequestsPage({ searchParams }: { searchParams: Sea
 
 async function ReturnRequests({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
+
   // Users can type anything in the URL, so validate the values
   const status = RETURN_STATUSES.find((s) => s === params.status);
   const page = Math.max(1, Math.floor(Number(params.page)) || 1);
@@ -34,9 +35,12 @@ async function ReturnRequests({ searchParams }: { searchParams: SearchParams }) 
       <div className="flex justify-end">
         <StatusFilter value={status} />
       </div>
-      <div className="-ms-1 me-1.5 mt-6.25 overflow-hidden rounded-lg rounded-b-[18px] border border-black/50 bg-background">
-        <ReturnRequestsTable items={result.items} />
-        <div className="flex flex-wrap items-center justify-between gap-3 ps-6.75 pe-9.75 pt-4 pb-7.5">
+
+      {/* The "after" layer draws the border below the table header only */}
+      <div className="relative -ml-1 mr-1.5 mt-6.25 overflow-hidden rounded-lg rounded-b-[18px] bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-[82px] after:bottom-0 after:rounded-b-[18px] after:border-x after:border-b after:border-black/50">
+        <ReturnRequestsTable items={result.items} query={hrefFor(result.page).split("?")[1]} />
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pl-6.75 pr-9.75 pt-4 pb-7.5">
           <p className="text-xl leading-[150%] font-medium tracking-[-0.019em]">
             Showing {result.from} to {result.to} of {result.total} results
           </p>

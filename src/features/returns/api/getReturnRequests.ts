@@ -56,6 +56,9 @@ function toReturnRequest(r: ApiReturnRequest): ReturnRequest {
     requestDate: r.created_at,
     reason: formatReason(r.reason_code),
     status: r.status,
+    productId: first?.product_id ?? null,
+    unitPrice: first ? Number(first.unit_price) : null,
+    note: r.reason_text,
   };
 }
 
@@ -72,7 +75,6 @@ export async function getReturnRequests({
   const res = await fetch(`${BASE_URL}/return-requests?${params}`, {
     headers: { Accept: "application/json" },
   });
-  
   if (!res.ok) throw new Error(`Failed to load return requests (${res.status})`);
 
   const { data }: ApiResponse = await res.json();
