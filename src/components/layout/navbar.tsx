@@ -22,14 +22,14 @@ export default function Navbar({ userName }: NavbarProps) {
       <div>
         <h1 className="text-h1 font-bold text-primary">{titles[pathname]}</h1>
         {pathname === "/overview" && (
-          <p className="text-2xl font-semibold text-secondary">Hello {userName} !</p>
+          <p className="text-xl font-semibold text-secondary">Hello {userName} !</p>
         )}
       </div>
       <div className="flex items-center gap-3.5">
         <button type="button" aria-label="Notifications" className="grid size-11 place-items-center rounded-full border border-primary">
-          <Bell className="size-5" />
+          <Bell className="size-6" />
         </button>
-        <div className="grid size-15 place-items-center rounded-full bg-primary text-2xl font-bold text-white">
+        <div className="grid size-16 place-items-center rounded-full bg-primary text-2xl font-bold text-white">
           {userName.charAt(0)}
         </div>
       </div>
