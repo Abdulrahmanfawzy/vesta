@@ -7,16 +7,16 @@ import { Reason } from "../types/overview"
 
 const colors = [
   { fill: "fill-primary-500", bg: "bg-primary-500" },
-  { fill: "fill-coral", bg: "bg-coral" },
+  { fill: "fill-secondary-500", bg: "bg-secondary-500" },
   { fill: "fill-secondary-300", bg: "bg-secondary-300" },
-  { fill: "fill-peach", bg: "bg-peach" },
+  { fill: "fill-amber-500", bg: "bg-amber-500" },
   { fill: "fill-silver", bg: "bg-silver" },
 ]
 
 export default function ReturnReasons({ data }: { data: Reason[] }) {
   return (
     <Card title="Return Reasons">
-      <div className="flex items-center justify-center gap-4">
+      <div className="flex justify-center gap-4">
         <PieChart width={100} height={100}>
           <Pie data={data} dataKey="count" nameKey="label" innerRadius={28} outerRadius={46} stroke="none">
             {data.map((reason, i) => (

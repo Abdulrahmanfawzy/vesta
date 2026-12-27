@@ -14,8 +14,8 @@ export default function ReturnsSummary({ data }: { data: Summary }) {
 
   return (
     <Card title="Returns Summary">
-      <div className="flex items-center justify-center gap-8">
-        <div className="grid size-20 place-items-center rounded-20 shadow-raised">
+      <div className="flex  justify-center gap-8">
+        <div className="grid size-24 place-items-center rounded-20 shadow-raised bg-secondary-50/30">
           <ShoppingBag className="size-10 text-secondary" />
         </div>
         <ul className="space-y-3">
