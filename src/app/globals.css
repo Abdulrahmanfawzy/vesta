@@ -128,3 +128,25 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+/* Design tokens used by the returns page */
+@theme {
+  --color-primary-500: #161c36;
+  --color-secondary-300: #f4926b;
+  --color-neutral-100: #f3f3f3;
+  --color-neutral-700: #999999;
+  --color-neutral-900: #5b5b5b;
+  --color-red: #ed3333;
+  --color-royal: #2841b1;
+  --color-green: #86bf40;
+  --color-snow: #f8f8f8;   /* new: table header */
+  --color-coral: #ef8b70;  /* new: active sidebar link */
+}
+
+/* Returns table colors from Figma */
+@theme {
+  --color-status-approved: #51e247;
+  --color-status-pending: #eaa360;
+  --color-status-rejected: #fe0000;
+  --color-table-head: #f7f7f7;
+}
