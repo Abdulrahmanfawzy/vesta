@@ -1,7 +1,7 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Package } from "lucide-react";
 import DataTable, { type Column } from "@/components/layout/table";
+import RowActions from "@/components/layout/RowActions";
 import type { ReturnRequest } from "../types";
 import StatusBadge from "./StatusBadge";
 import { formatDate } from "../utils";
@@ -29,11 +29,7 @@ const getColumns = (query: string): Column<ReturnRequest>[] => [
     title: "Action",
     width: "12%",
     className: "pr-7",
-    render: (r) => (
-      <Link href={`/returns/requests/${r.id}?${query}`} className="border-b border-royal pb-1 text-royal">
-        View Details
-      </Link>
-    ),
+    render: (r) => <RowActions status={r.status} detailsHref={`/returns/requests/${r.id}?${query}`} />,
   },
 ];
 
