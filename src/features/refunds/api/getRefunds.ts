@@ -4,9 +4,14 @@ import type { Refund, RefundCounts, RefundFilters } from "../types";
 const BASE_URL = process.env.API_BASE_URL ?? "https://smart-returns.huma-volve.com/api";
 const PAGE_SIZE = 10;
 
+type ApiResponse = {
+  data: Refund[];
+  counts: RefundCounts;
+  meta: { current_page: number; last_page: number; per_page: number; total: number };
+};
+
 export async function getRefunds(filters: RefundFilters, page: number) {
-  // ASSUMPTION: filter and page parameter names are not confirmed by the API docs yet
-  const params = new URLSearchParams({ page: String(page) });
+  const params = new URLSearchParams({ page: String(page), per_page: String(PAGE_SIZE) });
   for (const [key, value] of Object.entries(filters)) {
     if (value) params.set(key, value);
   }
@@ -19,21 +24,16 @@ export async function getRefunds(filters: RefundFilters, page: number) {
   });
   if (!res.ok) throw new Error(`Failed to load refunds (${res.status})`);
 
-  const { data, counts }: { data: Refund[]; counts: RefundCounts } = await res.json();
-
-  // If the API returns everything, paginate here; otherwise it already sent one page
-  const total = counts.total_refund.value;
-  const returnedAll = data.length >= total;
-  const perPage = returnedAll ? PAGE_SIZE : data.length || PAGE_SIZE;
-  const rows = returnedAll ? data.slice((page - 1) * perPage, page * perPage) : data;
-  const count = returnedAll ? data.length : total;
+  // "meta" counts the filtered results; "counts" are the totals for the cards
+  const { data, counts, meta }: ApiResponse = await res.json();
+  const from = data.length ? (meta.current_page - 1) * meta.per_page + 1 : 0;
 
   return {
     counts,
-    rows,
-    total: count,
-    lastPage: Math.max(1, Math.ceil(count / perPage)),
-    from: rows.length ? (page - 1) * perPage + 1 : 0,
-    to: rows.length ? (page - 1) * perPage + rows.length : 0,
+    rows: data,
+    total: meta.total,
+    lastPage: meta.last_page,
+    from,
+    to: data.length ? from + data.length - 1 : 0,
   };
 }

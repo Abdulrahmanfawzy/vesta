@@ -44,6 +44,24 @@ export default function RefundFiltersBar({ filters }: { filters: RefundFilters }
     return () => clearTimeout(timer);
   }, [search, filters]);
 
+  // The inputs keep their own value, so an invalid range can be shown without searching
+  const [dates, setDates] = useState({ date_from: filters.date_from ?? "", date_to: filters.date_to ?? "" });
+  useEffect(() => {
+    setDates({ date_from: filters.date_from ?? "", date_to: filters.date_to ?? "" });
+  }, [filters.date_from, filters.date_to]);
+
+  const isReversed = ({ date_from, date_to }: typeof dates) => Boolean(date_from && date_to && date_from > date_to);
+
+  function changeDate(name: keyof typeof dates, value: string) {
+    const next = { ...dates, [name]: value };
+    // No end date yet: use today (in the user's own time zone)
+    if (name === "date_from" && value && !next.date_to) next.date_to = new Date().toLocaleDateString("en-CA");
+    setDates(next);
+
+    const stillTypingYear = value !== "" && value < "2000";
+    if (!stillTypingYear && !isReversed(next)) router.push(hrefWith(next));
+  }
+
   return (
     <div className="mt-4">
       <div className="flex flex-wrap items-center gap-4">
@@ -59,11 +77,18 @@ export default function RefundFiltersBar({ filters }: { filters: RefundFilters }
           </SelectContent>
         </Select>
 
-        <div className={`${box} flex w-[325px] items-center justify-between gap-1 px-3 text-sm`}>
-          {(["from_date", "to_date"] as const).map((name) => (
-            <input key={name} type="date" aria-label={name === "from_date" ? "From date" : "To date"}
-              value={filters[name] ?? ""} onChange={(e) => router.push(hrefWith({ [name]: e.target.value }))} />
-          ))}
+        <div className="relative">
+          <div className={`${box} flex w-[325px] items-center justify-between gap-1 px-3 text-sm ${isReversed(dates) ? "border-status-rejected" : ""}`}>
+            {(["date_from", "date_to"] as const).map((name) => (
+              <input key={name} type="date" aria-label={name === "date_from" ? "From date" : "To date"}
+                aria-invalid={isReversed(dates)} value={dates[name]} onChange={(e) => changeDate(name, e.target.value)} />
+            ))}
+          </div>
+          {isReversed(dates) && (
+            <p role="alert" className="absolute top-full left-0 mt-1 text-xs text-status-rejected">
+              Start date can’t be after end date.
+            </p>
+          )}
         </div>
 
         {/* A plain <a>, not <Link>: this downloads a file and must not be prefetched */}

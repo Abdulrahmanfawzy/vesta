@@ -3,7 +3,6 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Package } from "lucide-react";
 import InfoCard from "@/components/layout/infoCard";
-import { getProduct } from "@/features/returns/api/getProducts";
 import { getReturnRequests } from "@/features/returns/api/getReturnRequests";
 import StatusBadge from "@/features/returns/components/StatusBadge";
 import { RETURN_STATUSES } from "@/features/returns/types";
@@ -44,8 +43,7 @@ async function ReturnDetails({ params, searchParams }: Props) {
   const request = items.find((item) => item.id === requestId);
   if (!request) notFound();
 
-  const product = request.productId ? await getProduct(request.productId) : null;
-  const image = product?.product_image_url ?? request.image;
+  const image = request.image;
 
   return (
     <div className="mt-5.5">
@@ -60,13 +58,13 @@ async function ReturnDetails({ params, searchParams }: Props) {
           title="1.Product"
           icon={
             image ? (
-              <Image src={image} alt={product?.product_name ?? "Product"} width={64} height={64} unoptimized className="size-16 object-contain" />
+              <Image src={image} alt="Product" width={64} height={64} unoptimized className="size-16 object-contain" />
             ) : (
               <Package className="size-16 text-neutral-700" />
             )
           }
         >
-          <p>{product?.product_name ?? MISSING}</p>
+          <p>{MISSING}</p>
           <p>Item ID: <span className="text-status-pending">#{request.itemId}</span></p>
           <p>Price: {request.unitPrice === null ? MISSING : `${request.unitPrice.toLocaleString("en-US")}$`}</p>
         </InfoCard>

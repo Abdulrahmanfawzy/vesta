@@ -29,6 +29,6 @@ export type RefundFilters = {
   status?: string;
   reason?: string;
   search?: string;
-  from_date?: string;
-  to_date?: string;
+  date_from?: string;
+  date_to?: string;
 };
