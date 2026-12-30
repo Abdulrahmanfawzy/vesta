@@ -4,13 +4,14 @@ import { getReturnRequests } from "@/features/returns/api/getReturnRequests";
 import ReturnRequestsTable from "@/features/returns/components/ReturnRequestsTable";
 import StatusFilter from "@/features/returns/components/StatusFilter";
 import { RETURN_STATUSES } from "@/features/returns/types";
+import PageSkeleton from "@/components/layout/PageSkeleton";
 
 type SearchParams = Promise<{ status?: string; page?: string }>;
 
 export default function ReturnRequestsPage({ searchParams }: { searchParams: SearchParams }) {
   // Next 16 with cacheComponents: dynamic data must be inside Suspense
   return (
-    <Suspense fallback={<p className="py-20 text-center">Loading return requests…</p>}>
+    <Suspense fallback={<PageSkeleton filters={1} />}>
       <ReturnRequests searchParams={searchParams} />
     </Suspense>
   );
@@ -37,11 +38,11 @@ async function ReturnRequests({ searchParams }: { searchParams: SearchParams }) 
       </div>
 
       {/* The "after" layer draws the border below the table header only */}
-      <div className="relative -ml-1 mr-1.5 mt-6.25 overflow-hidden rounded-lg rounded-b-[18px] bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-[82px] after:bottom-0 after:rounded-b-[18px] after:border-x after:border-b after:border-black/50">
-        <ReturnRequestsTable items={result.items} query={hrefFor(result.page).split("?")[1]} />
+      <div className="relative -ml-1 mr-1.5 mt-6.25 overflow-hidden rounded-lg rounded-b-[18px] bg-background after:pointer-events-none max-md:after:hidden after:absolute after:inset-x-0 after:top-[82px] after:bottom-0 after:rounded-b-[18px] after:border-x after:border-b after:border-black/50">
+        <ReturnRequestsTable items={result.items} />
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pl-6.75 pr-9.75 pt-4 pb-7.5">
-          <p className="text-xl leading-[150%] font-medium tracking-[-0.019em]">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 md:pl-6.75 md:pr-9.75 pt-4 pb-7.5">
+          <p className="text-sm leading-[150%] md:text-xl font-medium tracking-[-0.019em]">
             Showing {result.from} to {result.to} of {result.total} results
           </p>
           <TablePagination page={result.page} lastPage={result.lastPage} hrefFor={hrefFor} />

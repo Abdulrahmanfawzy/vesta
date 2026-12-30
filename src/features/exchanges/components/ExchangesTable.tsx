@@ -9,6 +9,18 @@ const STATUS_COLORS: Record<string, string> = {
   rejected: "text-status-rejected",
 };
 
+const STOCK_BADGES: Record<string, string> = {
+  available: "bg-[#1F8A3B]/85",
+  "out of stock": "bg-[#E80000]/75",
+};
+
+
+function StockBadge({ value }: { value: string }) {
+  const color = STOCK_BADGES[value.toLowerCase()];
+  if (!color) return value;
+  return <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap text-white ${color}`}>{value}</span>;
+}
+
 const wrap = "whitespace-normal break-words px-1";
 const link = "text-[#6b8fc9]";
 
@@ -19,7 +31,7 @@ const columns: Column<Exchange>[] = [
   { title: "Requested Product", width: "9%", className: wrap, render: (e) => e.requested_product },
   { title: "Buyer", width: "9%", className: wrap, render: (e) => <span title={e.buyer.email}>{e.buyer.name}</span> },
   { title: "Price Difference", width: "8%", className: wrap, render: (e) => e.price_difference },
-  { title: "Stock Availability", width: "9%", className: wrap, render: (e) => e.stock_availability },
+  { title: "Stock Availability", width: "9%", className: wrap, render: (e) => <StockBadge value={e.stock_availability} /> },
   { title: "Exchange Reason", width: "9%", className: wrap, render: (e) => e.exchange_reason },
   { title: "Buyer Notes", width: "9%", className: wrap, render: (e) => e.buyer_notes || "-" },
   {
@@ -42,8 +54,17 @@ const columns: Column<Exchange>[] = [
       </span>
     ),
   },
-  // TODO: pass detailsHref when the exchange details page exists
-  { title: "Action", width: "8%", className: "px-0", render: (e) => <RowActions status={e.status} /> },
+  {
+    title: "Action",
+    width: "8%",
+    className: "px-0",
+    render: (e) =>
+      e.status === "pending" && e.stock_availability.toLowerCase() === "available" ? (
+        <RowActions status={e.status} />
+      ) : (
+        "-"
+      ),
+  },
 ];
 
 export default function ExchangesTable({ rows }: { rows: Exchange[] }) {

@@ -18,7 +18,7 @@ export default function RefundStats({ counts }: { counts: RefundCounts }) {
         const { value, percentage } = counts[card.key];
         const Icon = card.icon;
         return (
-          <article key={card.key} className="flex h-[94px] w-[230px] gap-2.5 rounded-[10px] border border-black/50 p-2">
+          <article key={card.key} className="flex min-h-[94px] w-[230px] gap-2.5 max-sm:w-full rounded-[10px] border border-black/50 p-2">
             <span className={`grid size-10 shrink-0 place-items-center rounded-lg shadow ${card.color}`}>
               <Icon className="size-6" />
             </span>

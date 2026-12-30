@@ -5,12 +5,13 @@ import RefundFiltersBar from "@/features/refunds/components/RefundFiltersBar";
 import RefundStats from "@/features/refunds/components/RefundStats";
 import RefundsTable from "@/features/refunds/components/RefundsTable";
 import type { RefundFilters } from "@/features/refunds/types";
+import PageSkeleton from "@/components/layout/PageSkeleton";
 
 type SearchParams = Promise<RefundFilters & { page?: string }>;
 
 export default function RefundsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <Suspense fallback={<p className="py-20 text-center">Loading refunds…</p>}>
+<Suspense fallback={<PageSkeleton stats={5} />}>
       <Refunds searchParams={searchParams} />
     </Suspense>
   );
@@ -30,8 +31,8 @@ async function Refunds({ searchParams }: { searchParams: SearchParams }) {
 
       <div className="mt-6 overflow-hidden rounded-[18px] border border-black/15">
         <RefundsTable rows={result.rows} />
-        <div className="flex flex-wrap items-center justify-between gap-3 pl-9 pr-9.75 py-6">
-          <p className="text-xl font-medium">Showing {result.from} to {result.to} of {result.total} results</p>
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 md:pl-9 md:pr-9.75 md:py-6">
+          <p className="text-sm font-medium md:text-xl">Showing {result.from} to {result.to} of {result.total} results</p>
           <TablePagination page={page} lastPage={result.lastPage} hrefFor={hrefFor} />
         </div>
       </div>

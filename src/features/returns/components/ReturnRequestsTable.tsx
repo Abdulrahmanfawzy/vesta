@@ -6,8 +6,7 @@ import type { ReturnRequest } from "../types";
 import StatusBadge from "./StatusBadge";
 import { formatDate } from "../utils";
 
-// "query" keeps the current page and filter, so the details page can find the request
-const getColumns = (query: string): Column<ReturnRequest>[] => [
+const columns: Column<ReturnRequest>[] = [
   {
     title: "Order Image",
     width: "12%",
@@ -29,12 +28,12 @@ const getColumns = (query: string): Column<ReturnRequest>[] => [
     title: "Action",
     width: "12%",
     className: "pr-7",
-    render: (r) => <RowActions status={r.status} detailsHref={`/returns/requests/${r.id}?${query}`} />,
+    render: (r) => (r.status === "pending" ? <RowActions status={r.status} /> : "-"),
   },
 ];
 
-export default function ReturnRequestsTable({ items, query }: { items: ReturnRequest[]; query: string }) {
+export default function ReturnRequestsTable({ items }: { items: ReturnRequest[] }) {
   return (
-    <DataTable columns={getColumns(query)} rows={items} getRowKey={(r) => r.id} emptyMessage="No return requests found." />
+    <DataTable columns={columns} rows={items} getRowKey={(r) => r.id} emptyMessage="No return requests found." />
   );
 }

@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Download, Search } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { REFUND_REASONS, REFUND_STATUSES, type RefundFilters } from "../types";
+import { OTHER_REASON, REFUND_REASONS, REFUND_STATUSES, type RefundFilters } from "../types";
 
 const box = "h-[50px] rounded-[14px] border border-neutral-700";
 
@@ -24,31 +24,37 @@ export default function RefundFiltersBar({ filters }: { filters: RefundFilters }
   // Search while typing: wait for a short pause, then update the URL (clearing works the same way)
   const applied = filters.search ?? "";
   const [search, setSearch] = useState(applied);
-  const sent = useRef(applied);
+  const [sent, setSent] = useState(applied);
 
-  // Keep the input in step when the URL changes from outside (back button, sidebar link)
-  useEffect(() => {
-    if (applied === sent.current) return;
-    sent.current = applied;
-    setSearch(applied);
-  }, [applied]);
+  // The inputs keep their own value, so an invalid range can be shown without searching
+  const urlDates = { date_from: filters.date_from ?? "", date_to: filters.date_to ?? "" };
+  const [dates, setDates] = useState(urlDates);
+
+  // Keep the inputs in step when the URL changes (back button, sidebar link).
+  // Updating state while rendering avoids an extra effect.
+  const [seen, setSeen] = useState({ search: applied, ...urlDates });
+  if (seen.search !== applied || seen.date_from !== urlDates.date_from || seen.date_to !== urlDates.date_to) {
+    setSeen({ search: applied, ...urlDates });
+    if (seen.date_from !== urlDates.date_from || seen.date_to !== urlDates.date_to) setDates(urlDates);
+    if (seen.search !== applied && applied !== sent) {
+      setSearch(applied);
+      setSent(applied);
+    }
+  }
 
   function runSearch() {
-    sent.current = search.trim();
-    router.replace(hrefWith({ search: sent.current }), { scroll: false });
+    const next = search.trim();
+    setSent(next);
+    router.replace(hrefWith({ search: next }), { scroll: false });
   }
 
   useEffect(() => {
     if (search.trim() === applied) return;
     const timer = setTimeout(runSearch, 400);
     return () => clearTimeout(timer);
+    // runSearch is recreated on every render; "filters" covers what it reads
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, filters]);
-
-  // The inputs keep their own value, so an invalid range can be shown without searching
-  const [dates, setDates] = useState({ date_from: filters.date_from ?? "", date_to: filters.date_to ?? "" });
-  useEffect(() => {
-    setDates({ date_from: filters.date_from ?? "", date_to: filters.date_to ?? "" });
-  }, [filters.date_from, filters.date_to]);
 
   const isReversed = ({ date_from, date_to }: typeof dates) => Boolean(date_from && date_to && date_from > date_to);
 
@@ -66,7 +72,7 @@ export default function RefundFiltersBar({ filters }: { filters: RefundFilters }
     <div className="mt-4">
       <div className="flex flex-wrap items-center gap-4">
         <Select value={filters.reason ?? "all"} onValueChange={(v) => router.push(hrefWith({ reason: v === "all" ? "" : v }))}>
-          <SelectTrigger aria-label="Refund reason" className={`${box} w-[325px] pl-7 pr-5 text-base data-[size=default]:h-[50px]`}>
+          <SelectTrigger aria-label="Refund reason" className={`${box} w-full md:w-[325px] pl-7 pr-5 text-base data-[size=default]:h-[50px]`}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -74,11 +80,12 @@ export default function RefundFiltersBar({ filters }: { filters: RefundFilters }
             {Object.entries(REFUND_REASONS).map(([code, label]) => (
               <SelectItem key={code} value={code}>{label}</SelectItem>
             ))}
+            <SelectItem value={OTHER_REASON}>Other</SelectItem>
           </SelectContent>
         </Select>
 
-        <div className="relative">
-          <div className={`${box} flex w-[325px] items-center justify-between gap-1 px-3 text-sm ${isReversed(dates) ? "border-status-rejected" : ""}`}>
+        <div className="relative w-full md:w-auto">
+          <div className={`${box} flex w-full items-center justify-between gap-1 px-3 text-sm md:w-[325px] ${isReversed(dates) ? "border-status-rejected" : ""}`}>
             {(["date_from", "date_to"] as const).map((name) => (
               <input key={name} type="date" aria-label={name === "date_from" ? "From date" : "To date"}
                 aria-invalid={isReversed(dates)} value={dates[name]} onChange={(e) => changeDate(name, e.target.value)} />
@@ -93,17 +100,17 @@ export default function RefundFiltersBar({ filters }: { filters: RefundFilters }
 
         {/* A plain <a>, not <Link>: this downloads a file and must not be prefetched */}
         <a href={`/returns/refunds/export?${new URLSearchParams(Object.entries(filters).filter(([, v]) => v))}`}
-          className="ml-auto flex h-[52px] w-[102px] items-center justify-center gap-2 rounded-[15px] bg-primary-500 text-white">
+          className="flex h-[52px] w-full md:ml-auto md:w-[102px] items-center justify-center gap-2 rounded-[15px] bg-primary-500 text-white">
           <Download className="size-5" /> Export
         </a>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-4">
+      <div className="mt-6 flex flex-wrap items-center gap-2 md:gap-4">
         {["", ...REFUND_STATUSES].map((status) => {
           const active = (filters.status ?? "") === status;
           return (
             <Link key={status} href={hrefWith({ status })} aria-current={active ? "page" : undefined}
-              className={`grid h-10 place-items-center rounded-[10px] border capitalize ${status ? "w-[158px]" : "w-[99px]"} ${
+              className={`grid h-10 place-items-center rounded-[10px] border capitalize px-4 md:px-0 ${status ? "md:w-[158px]" : "md:w-[99px]"} ${
                 active ? "border-primary-500 bg-primary-500 font-semibold text-white" : "border-neutral-700"
               }`}>
               {status || "All"}
@@ -111,7 +118,7 @@ export default function RefundFiltersBar({ filters }: { filters: RefundFilters }
           );
         })}
 
-        <form className={`${box} ml-auto flex w-[325px] items-center gap-2 px-3`}
+        <form className={`${box} flex w-full items-center gap-2 px-3 md:ml-auto md:w-[325px]`}
           onSubmit={(e) => {
             e.preventDefault();
             runSearch();

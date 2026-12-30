@@ -56,9 +56,6 @@ function toReturnRequest(r: ApiReturnRequest): ReturnRequest {
     requestDate: r.created_at,
     reason: formatReason(r.reason_code),
     status: r.status,
-    productId: first?.product_id ?? null,
-    unitPrice: first ? Number(first.unit_price) : null,
-    note: r.reason_text,
   };
 }
 

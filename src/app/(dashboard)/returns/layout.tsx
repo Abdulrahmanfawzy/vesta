@@ -15,10 +15,10 @@ const TABS = [
 export default function ReturnsLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={`${inter.className} flex min-h-dvh bg-background text-primary-500`}>
-      <Suspense fallback={<div className="w-20 shrink-0 bg-primary-500 md:w-[138px]" />}>
+      <Suspense fallback={<div className="hidden shrink-0 bg-primary-500 md:block md:w-[138px]" />}>
         <Sidebar />
       </Suspense>
-      <main className="min-w-0 flex-1 ps-6 pe-[23px] pt-[29px] pb-16">
+      <main className="min-w-0 flex-1 px-4 pt-4 pb-24 md:ps-6 md:pe-[23px] md:pt-[29px] md:pb-16">
         <Navbar title="Returns" />
         <Suspense fallback={<div className="mt-6 h-12" />}>
           <NavTabs tabs={TABS} />

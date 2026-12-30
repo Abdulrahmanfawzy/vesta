@@ -21,6 +21,25 @@ export default function DataTable<T>({ columns, rows, getRowKey, emptyMessage = 
   const divided = variant === "divided";
 
   return (
+    <>
+    {/* Phones: one card per row, with the column title next to each value */}
+    <ul className="space-y-3 p-3 text-sm text-primary-500 md:hidden">
+      {rows.length === 0 && <li className="py-10 text-center">{emptyMessage}</li>}
+      {rows.map((row) => (
+        <li key={getRowKey(row)} className="rounded-xl border border-black/15 p-3">
+          <dl className="space-y-2">
+            {columns.map((column) => (
+              <div key={column.title} className="flex items-center justify-between gap-4">
+                <dt className="shrink-0 font-semibold">{column.title}</dt>
+                <dd className="min-w-0 text-right break-words">{column.render(row)}</dd>
+              </div>
+            ))}
+          </dl>
+        </li>
+      ))}
+    </ul>
+
+    <div className="hidden md:block">
     <Table className={`table-fixed text-center leading-[1.3] text-primary-500 ${dense ? "min-w-[1150px] text-sm" : "min-w-[1000px] text-lg"}`}>
       <colgroup>
         {columns.map((column) => (
@@ -59,5 +78,7 @@ export default function DataTable<T>({ columns, rows, getRowKey, emptyMessage = 
         ))}
       </TableBody>
     </Table>
+    </div>
+    </>
   );
 }

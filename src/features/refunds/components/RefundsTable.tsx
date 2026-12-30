@@ -49,8 +49,7 @@ const columns: Column<Refund>[] = [
     ),
   },
   { title: "Refund Date", width: "11%", render: (r) => r.refund_date ?? "—" },
-  // TODO: pass detailsHref when the refund details page exists
-  { title: "Action", width: "10%", render: (r) => <RowActions status={r.status} /> },
+  { title: "Action", width: "10%", render: (r) => (r.status === "pending" ? <RowActions status={r.status} /> : "-") },
 ];
 
 export default function RefundsTable({ rows }: { rows: Refund[] }) {

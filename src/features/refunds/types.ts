@@ -10,6 +10,15 @@ export const REFUND_REASONS = {
   not_as_described: "Not as described",
 };
 
+// "other" is a filter only, not an API code: it means none of the reasons above.
+// It stays out of REFUND_REASONS so a sentence containing the word "other" keeps its own text.
+export const OTHER_REASON = "other";
+
+export function matchesReason(text: string, reason: string) {
+  if (reason !== OTHER_REASON) return text.includes(reason);
+  return !Object.keys(REFUND_REASONS).some((code) => text.includes(code));
+}
+
 export type Refund = {
   id: number;
   order_id: string;
