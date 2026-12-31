@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname , useSearchParams } from "next/navigation"
 import { ChartLine, FileClock, LogOut, Settings, Undo2 } from "lucide-react"
 import logo from "@/assets/logo.svg"
 const links = [
@@ -14,7 +14,7 @@ const links = [
 
 export default function Sidebar() {
   const pathname = usePathname()
-
+const query = useSearchParams().toString()
   return (
     <aside className="flex h-dvh w-34.5 shrink-0 flex-col items-center overflow-y-auto bg-primary py-6">
       <Image src={logo} alt="Vesta" width={73} height={57} />
@@ -22,7 +22,7 @@ export default function Sidebar() {
         {links.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
-            href={href}
+           href={query ? `${href}?${query}` : href}
             className={`flex flex-col items-center gap-3 text-sm ${pathname.startsWith(href) ? "font-semibold text-secondary-300" : "text-white"}`}
           >
             <Icon className="size-6" />

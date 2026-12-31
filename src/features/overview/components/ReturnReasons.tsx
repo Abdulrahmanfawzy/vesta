@@ -13,9 +13,9 @@ const colors = [
   { fill: "fill-silver", bg: "bg-silver" },
 ]
 
-export default function ReturnReasons({ data }: { data: Reason[] }) {
+export default function ReturnReasons({ title = "Return Reasons", data }: { title?: string; data: Reason[] }) {
   return (
-    <Card title="Return Reasons">
+    <Card title={title}>
       <div className="flex justify-center gap-4">
         <PieChart width={100} height={100}>
           <Pie data={data} dataKey="count" nameKey="label" innerRadius={28} outerRadius={46} stroke="none">

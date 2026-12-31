@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "node init && next dev",
-    "build": "node init && next build",
-    "start": "node init && next start",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
     "lint": "eslint"
   },
   "dependencies": {
@@ -16,6 +16,7 @@
     "@fontsource-variable/roboto": "^5.3.1",
     "@fontsource/crimson-text": "^5.3.1",
     "@fontsource/tajawal": "^5.3.1",
+    "@tanstack/react-query": "^5.109.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "date-fns": "^4.4.0",

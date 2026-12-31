@@ -6,12 +6,14 @@ import { Line, LineChart } from "recharts"
 import Card from "./Card"
 import { Product } from "../types/overview"
 
-export default function TopProducts({ data }: { data: Product[] }) {
+
+type TopProductsProps = { title?: string; data: Product[]; className?: string }
+export default function TopProducts({ title = "Top Returned Products", data, className }: TopProductsProps) {
   return (
-    <Card title="Top Returned Products" className="xl:col-span-2">
-      <div className="overflow-x-auto">
+    <Card title={title} className={className}>
+      <div className="max-h-[200px] overflow-x-hidden overflow-y-auto">
         <table className="w-full text-center text-sm">
-          <thead className="bg-silver text-primary">
+          <thead className="sticky top-0 z-10  bg-silver text-primary">
             <tr>
               {["Product", "Number of Returns", "Return Rate (%)", "Trend"].map((head) => (
                 <th key={head} className="p-3 font-medium">{head}</th>

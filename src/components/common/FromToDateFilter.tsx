@@ -52,7 +52,7 @@ export function FromToDateFilter({ prefix, size, className = "" }: FromToDateFil
             {from ? format(from, "LLL dd, y") : <span>From</span>}
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start">
+        <PopoverContent className="w-auto p-0 bg-white" align="start">
           <Calendar
             mode="single"
             selected={from}
@@ -71,7 +71,7 @@ export function FromToDateFilter({ prefix, size, className = "" }: FromToDateFil
             {to ? format(to, "LLL dd, y") : <span>To</span>}
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start">
+        <PopoverContent className="w-auto p-0 bg-white" align="start">
           <Calendar
             mode="single"
             selected={to}

@@ -1,7 +1,15 @@
 "use client"
 
 import { usePathname } from "next/navigation"
-import { Bell } from "lucide-react"
+import { LogOut, User } from "lucide-react"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import Notifications from "../common/Notifications"
 
 const titles: Record<string, string> = {
   "/overview": "Overview",
@@ -25,14 +33,31 @@ export default function Navbar({ userName }: NavbarProps) {
           <p className="text-xl font-semibold text-secondary">Hello {userName} !</p>
         )}
       </div>
-      <div className="flex items-center gap-3.5">
-        <button type="button" aria-label="Notifications" className="grid size-11 place-items-center rounded-full border border-primary">
-          <Bell className="size-6" />
-        </button>
-        <div className="grid size-16 place-items-center rounded-full bg-primary text-2xl font-bold text-white">
-          {userName.charAt(0)}
-        </div>
-      </div>
+    <div className="flex items-center gap-3.5">
+ <Notifications/>
+
+  <DropdownMenu>
+    <DropdownMenuTrigger
+      className="grid size-11 place-items-center rounded-full bg-primary text-white"
+    >
+      {userName.charAt(0)}
+    </DropdownMenuTrigger>
+
+    <DropdownMenuContent className="w-40 bg-white" align="end">
+      <DropdownMenuItem className=" hover:bg-primary-100 cursor-pointer">
+        <User/> Profile
+      </DropdownMenuItem>
+
+      <DropdownMenuSeparator />
+
+      <DropdownMenuItem className=" hover:bg-primary-100 cursor-pointer">
+        <LogOut className=" rotate-180" /> Log out
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
+</div>
     </header>
   )
+
+
 }
