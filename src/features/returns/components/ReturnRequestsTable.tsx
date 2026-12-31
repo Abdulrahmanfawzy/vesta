@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Package } from "lucide-react";
 import DataTable, { type Column } from "@/components/layout/table";
 import RowActions from "@/components/layout/RowActions";
+import { updateReturnStatus } from "../action/updateStatus";
 import type { ReturnRequest } from "../types";
 import StatusBadge from "./StatusBadge";
 import { formatDate } from "../utils";
@@ -28,7 +29,7 @@ const columns: Column<ReturnRequest>[] = [
     title: "Action",
     width: "12%",
     className: "pr-7",
-    render: (r) => (r.status === "pending" ? <RowActions status={r.status} /> : "-"),
+    render: (r) => (r.status === "pending" ? <RowActions status={r.status} approve={updateReturnStatus.bind(null, Number(r.id), "approve")} reject={updateReturnStatus.bind(null, Number(r.id), "reject")} /> : "-"),
   },
 ];
 

@@ -1,10 +1,12 @@
 import Image from "next/image";
 import DataTable, { type Column } from "@/components/layout/table";
 import RowActions from "@/components/layout/RowActions";
+import { updateExchangeStatus } from "../action/updateStatus";
 import type { Exchange } from "../types";
 
 const STATUS_COLORS: Record<string, string> = {
   completed: "text-[#6DEA80]",
+  approved: "text-[#6DEA80]",
   pending: "text-status-pending",
   rejected: "text-status-rejected",
 };
@@ -60,7 +62,7 @@ const columns: Column<Exchange>[] = [
     className: "px-0",
     render: (e) =>
       e.status === "pending" && e.stock_availability.toLowerCase() === "available" ? (
-        <RowActions status={e.status} />
+        <RowActions status={e.status} approve={updateExchangeStatus.bind(null, e.id, "approve")} reject={updateExchangeStatus.bind(null, e.id, "reject")} />
       ) : (
         "-"
       ),
