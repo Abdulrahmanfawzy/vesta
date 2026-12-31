@@ -61,3 +61,31 @@ export async function uploadPolicy(type: string, token: string, formData: FormDa
     return { url: "", error: `Request failed: ${cause}` };
   }
 }
+
+export async function updateUser(token: string, form: FormData) {
+  // a photo has to be sent as a file upload; everything else goes as JSON, like Postman
+  const hasPhoto = form.has("avatar");
+  if (hasPhoto) form.append("_method", "PUT");
+
+  try {
+    const res = await fetch(`${API_URL}user`, {
+      method: hasPhoto ? "POST" : "PUT",
+      headers: hasPhoto
+        ? authHeaders(token)
+        : { ...authHeaders(token), "Content-Type": "application/json" },
+      body: hasPhoto ? form : JSON.stringify(Object.fromEntries(form)),
+    });
+    const json = await res.json();
+    console.log("Update status:", res.status, json);
+
+    if (!res.ok || json.success === false) {
+      return { error: `${res.status}: ${json.message}` };
+    }
+    return { error: "" };
+  } catch (err) {
+    console.log("Update user failed:", err);
+    return { error: "Could not save your account." };
+  }
+}
+
+
