@@ -2,6 +2,14 @@
 
 const API_URL = `${process.env.API_URL?.replace(/\/$/, "")}/`;
 
+export type User = {
+  id: number;
+  name: string;
+  phone: string;
+  email: string;
+  avatar_url: string | null;
+};
+
 function authHeaders(token: string) {
   return { Accept: "application/json", Authorization: `Bearer ${token}` };
 }
@@ -62,6 +70,32 @@ export async function uploadPolicy(type: string, token: string, formData: FormDa
   }
 }
 
+export async function getUser(
+  token: string
+): Promise<{ user: User | null; error: string }> {
+  try {
+    const res = await fetch(`${API_URL}user`, {
+      headers: authHeaders(token),
+      cache: "no-store",
+    });
+    const json = await res.json();
+    console.log("User status:", res.status, json);
+
+    if (!res.ok || json.success === false) {
+      return { user: null, error: `${res.status}: ${json.message}` };
+    }
+    const user: User = json.data.user;
+    // the API returns a relative path such as avatars/abc.jpg
+    if (user.avatar_url && !user.avatar_url.startsWith("http")) {
+      user.avatar_url = new URL(`/storage/${user.avatar_url}`, API_URL).href;
+    }
+    return { user, error: "" };
+  } catch (err) {
+    console.log("Get user failed:", err);
+    return { user: null, error: "Could not load your account." };
+  }
+}
+
 export async function updateUser(token: string, form: FormData) {
   // a photo has to be sent as a file upload; everything else goes as JSON, like Postman
   const hasPhoto = form.has("avatar");
@@ -87,5 +121,3 @@ export async function updateUser(token: string, form: FormData) {
     return { error: "Could not save your account." };
   }
 }
-
-

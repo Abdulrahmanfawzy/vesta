@@ -17,25 +17,35 @@ const getToken = () => localStorage.getItem("token") ?? "";
 
 export default function AccountForm() {
   const [user, setUser] = useState<User | null>(null);
-  const [message, setMessage] = useState("");
+  const [toast, setToast] = useState<{ text: string; ok: boolean } | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const showError = (text: string) => setToast({ text, ok: false });
 
   useEffect(() => {
     getUser(getToken())
       .then(({ user, error }) => {
         setUser(user);
-        setMessage(error);
+        if (error) showError(error);
       })
-      .catch(() => setMessage("Couldn’t load your account."));
+      .catch(() => showError("Couldn’t load your account."));
   }, []);
+
+  // hide the toast after 3 seconds
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const data = new FormData(form);
     const password = String(data.get("password") ?? "");
 
     if (password !== data.get("confirm")) {
-      setMessage("Passwords don’t match.");
+      showError("Passwords don’t match.");
       return;
     }
 
@@ -53,12 +63,19 @@ export default function AccountForm() {
     }
 
     setSaving(true);
-    setMessage("");
+    setToast(null);
     try {
       const { error } = await updateUser(getToken(), body);
-      setMessage(error || "Saved successfully.");
+      if (error) {
+        showError(error);
+        return;
+      }
+      setToast({ text: "Updated successfully.", ok: true });
+      for (const name of ["password", "confirm"]) {
+        (form.elements.namedItem(name) as HTMLInputElement).value = "";
+      }
     } catch {
-      setMessage("Couldn’t save.");
+      showError("Couldn’t save.");
     } finally {
       setSaving(false);
     }
@@ -93,14 +110,24 @@ export default function AccountForm() {
         </div>
       </div>
 
-      <p role="status" className="mt-3 min-h-5 text-center text-sm">{message}</p>
-
       <button
         disabled={!user || saving}
-        className="mx-auto mt-4 block h-11 w-full max-w-[250px] rounded-[14px] bg-[#171c36] text-sm font-bold text-white disabled:opacity-50"
+        className="mx-auto mt-8 block h-11 w-full max-w-[250px] rounded-[14px] bg-[#171c36] text-sm font-bold text-white disabled:opacity-50"
       >
         {saving ? "Saving..." : "Save & Continue"}
       </button>
+
+      <div role="status" className="fixed right-4 top-4 z-50">
+        {toast && (
+          <p
+            className={`rounded-[14px] px-5 py-3 text-sm font-bold text-white shadow-lg ${
+              toast.ok ? "bg-green-600" : "bg-red-600"
+            }`}
+          >
+            {toast.text}
+          </p>
+        )}
+      </div>
     </form>
   );
 }
