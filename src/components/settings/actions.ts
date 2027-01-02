@@ -1,17 +1,61 @@
 "use server";
 
-const API_URL = `${process.env.API_URL?.replace(/\/$/, "")}/`;
+import type { ContactChannel, ContactMessage, Faq, Ticket, User } from "./types";
 
-export type User = {
-  id: number;
-  name: string;
-  phone: string;
-  email: string;
-  avatar_url: string | null;
-};
+// reads API_URL from .env.local and always ends it with exactly one "/"
+const API_URL = `${(
+  process.env.API_URL || "https://smart-returns.huma-volve.com/api/"
+).replace(/\/+$/, "")}/`;
 
 function authHeaders(token: string) {
   return { Accept: "application/json", Authorization: `Bearer ${token}` };
+}
+
+export async function getFaqs(
+  token: string
+): Promise<{ faqs: Faq[]; error: string }> {
+  try {
+    const res = await fetch(`${API_URL}faqs`, {
+      headers: authHeaders(token),
+      cache: "no-store",
+    });
+    const json = await res.json();
+    console.log("FAQs status:", res.status, json);
+
+    if (!res.ok || !json.success) {
+      return { faqs: [], error: `${res.status}: ${json.message}` };
+    }
+    const faqs: Faq[] = json.data ?? [];
+    faqs.sort((a, b) => a.sort_order - b.sort_order);
+    return { faqs, error: "" };
+  } catch (err) {
+    console.log("Get FAQs failed:", API_URL, err);
+    return { faqs: [], error: "Could not load the questions." };
+  }
+}
+
+export async function getFaqsByCategory(
+  token: string,
+  category: string
+): Promise<{ faqs: Faq[]; error: string }> {
+  try {
+    const res = await fetch(`${API_URL}faqs?category=${encodeURIComponent(category)}`, {
+      headers: authHeaders(token),
+      cache: "no-store",
+    });
+    const json = await res.json();
+    console.log("FAQs status:", res.status, json);
+
+    if (!res.ok || !json.success) {
+      return { faqs: [], error: `${res.status}: ${json.message}` };
+    }
+    const faqs: Faq[] = json.data ?? [];
+    faqs.sort((a, b) => a.sort_order - b.sort_order);
+    return { faqs, error: "" };
+  } catch (err) {
+    console.log("Get FAQs failed:", API_URL, err);
+    return { faqs: [], error: "Could not load the questions." };
+  }
 }
 
 export async function getPolicies(token: string) {
@@ -119,5 +163,114 @@ export async function updateUser(token: string, form: FormData) {
   } catch (err) {
     console.log("Update user failed:", err);
     return { error: "Could not save your account." };
+  }
+}
+
+export async function getContactChannels(
+  token: string
+): Promise<{ channels: ContactChannel[]; error: string }> {
+  try {
+    const res = await fetch(`${API_URL}contact-channels`, {
+      headers: authHeaders(token),
+      cache: "no-store",
+    });
+    const json = await res.json();
+    console.log("Contact channels status:", res.status, json);
+
+    if (!res.ok || !json.success) {
+      return { channels: [], error: `${res.status}: ${json.message}` };
+    }
+    const channels = (json.data as ContactChannel[])
+      .filter((c) => c.is_active)
+      .sort((a, b) => a.sort_order - b.sort_order);
+    return { channels, error: "" };
+  } catch (err) {
+    console.log("Get contact channels failed:", err);
+    return { channels: [], error: "Could not load the contact details." };
+  }
+}
+
+export async function sendContactMessage(token: string, data: ContactMessage) {
+  try {
+    const res = await fetch(`${API_URL}contact-messages`, {
+      method: "POST",
+      headers: { ...authHeaders(token), "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    const json = await res.json();
+    console.log("Contact message status:", res.status, json);
+
+    if (!res.ok || json.success === false) {
+      return { error: `${res.status}: ${json.message}` };
+    }
+    return { error: "" };
+  } catch (err) {
+    console.log("Send contact message failed:", err);
+    return { error: "Could not send your message." };
+  }
+}
+
+export async function getContactCategories(
+  token: string
+): Promise<{ categories: { value: string; label: string }[]; error: string }> {
+  try {
+    const res = await fetch(`${API_URL}contact-messages/categories`, {
+      headers: authHeaders(token),
+      cache: "no-store",
+    });
+    const json = await res.json();
+    console.log("Categories status:", res.status, JSON.stringify(json));
+
+    if (!res.ok || !json.success) {
+      return { categories: [], error: `${res.status}: ${json.message}` };
+    }
+    // accepts ["Returns"] or [{ value, label }] / [{ id, name }]
+    const list = json.data?.categories ?? json.data ?? [];
+    const categories = list.map((c: string | { value?: string; label?: string; name?: string }) =>
+      typeof c === "string"
+        ? { value: c, label: c }
+        : { value: c.value ?? c.name ?? c.label ?? "", label: c.label ?? c.name ?? c.value ?? "" }
+    );
+    return { categories, error: "" };
+  } catch (err) {
+    console.log("Get categories failed:", err);
+    return { categories: [], error: "Could not load the categories." };
+  }
+}
+
+export async function getTickets(
+  token: string,
+  filters: { status?: string; category?: string; search?: string; per_page?: number; page?: number } = {}
+) {
+  // only send the filters that have a value
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) query.set(key, String(value));
+  }
+
+  const empty = { tickets: [] as Ticket[], total: 0, lastPage: 1, from: 0, to: 0 };
+  try {
+    const res = await fetch(`${API_URL}support?${query}`, {
+      headers: authHeaders(token),
+      cache: "no-store",
+    });
+    const json = await res.json();
+    console.log("Tickets status:", res.status, JSON.stringify(json));
+
+    if (!res.ok || !json.success) {
+      return { ...empty, error: `${res.status}: ${json.message}` };
+    }
+    const { tickets, pagination } = json.data;
+    return {
+      tickets: tickets as Ticket[],
+      total: pagination.total as number,
+      lastPage: pagination.last_page as number,
+      from: (pagination.from ?? 0) as number,
+      to: (pagination.to ?? 0) as number,
+      error: "",
+    };
+  } catch (err) {
+    console.log("Get tickets failed:", err);
+    return { ...empty, error: "Could not load your tickets." };
   }
 }

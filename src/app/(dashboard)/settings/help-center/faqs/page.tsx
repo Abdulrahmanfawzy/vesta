@@ -1,3 +1,9 @@
+import Faqs from "@/components/settings/Faqs";
+
 export default function FaqsPage() {
-  return <h2 className="text-lg font-semibold">FAQs</h2>;
+  return (
+    <div className="mt-8 text-[#171c36]">
+      <Faqs />
+    </div>
+  );
 }
