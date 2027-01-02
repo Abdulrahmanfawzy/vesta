@@ -16,6 +16,9 @@ export type ReturnRequest = {
   orderId: string;
   itemId: string;
   extraItems: number;
+  productId: number | null;
+  unitPrice: number | null;
+  note: string;
   image: string | null;
   requestDate: string;
   reason: string;

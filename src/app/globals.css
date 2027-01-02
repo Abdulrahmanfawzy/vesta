@@ -150,3 +150,12 @@ body {
   --color-status-rejected: #fe0000;
   --color-table-head: #f7f7f7;
 }
+
+/* Icon colors for Completed and Rejected */
+@theme {
+  --color-completed: #5a9e6f;
+  --color-completed-soft: #eef7f0;
+  --color-rejected: #ea6b6b;
+  --color-rejected-soft: #fdeaea;
+  --color-pending-soft: #fdf3e9;
+}
