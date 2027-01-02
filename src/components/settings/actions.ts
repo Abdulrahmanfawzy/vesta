@@ -274,3 +274,48 @@ export async function getTickets(
     return { ...empty, error: "Could not load your tickets." };
   }
 }
+//add ticket
+
+export async function createTicket(token: string, form: FormData) {
+  try {
+    const res = await fetch(`${API_URL}support`, {
+      method: "POST",
+      headers: authHeaders(token), // no Content-Type: fetch sets the form-data boundary
+      body: form,
+    });
+    const json = await res.json();
+    console.log("Create ticket status:", res.status, json);
+
+    if (!res.ok || json.success === false) {
+      // show the field errors too, if the API sends them
+      const details = Object.values(json.errors ?? {}).flat().join(" ");
+      return { error: `${res.status}: ${details || json.message}` };
+    }
+    return { error: "" };
+  } catch (err) {
+    console.log("Create ticket failed:", err);
+    return { error: "Could not create your ticket." };
+  }
+}
+//getId ticket
+export async function getTicket(
+  token: string,
+  id: string
+): Promise<{ ticket: TicketDetail | null; error: string }> {
+  try {
+    const res = await fetch(`${API_URL}support/${encodeURIComponent(id)}`, {
+      headers: authHeaders(token),
+      cache: "no-store",
+    });
+    const json = await res.json();
+    console.log("Ticket status:", res.status, JSON.stringify(json));
+
+    if (!res.ok || !json.success) {
+      return { ticket: null, error: `${res.status}: ${json.message}` };
+    }
+    return { ticket: json.data as TicketDetail, error: "" };
+  } catch (err) {
+    console.log("Get ticket failed:", err);
+    return { ticket: null, error: "Could not load this ticket." };
+  }
+}

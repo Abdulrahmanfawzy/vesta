@@ -10,7 +10,7 @@ const FIELD =
 const CARD = "rounded-[32px] border border-[#efefef] bg-white p-8 shadow-[0_0_6px_rgba(0,0,0,0.04)]";
 
 const ICONS = {
-  // envelope with a dot
+
   mail: (
     <>
       <path d="M21 11V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9" />
@@ -18,7 +18,7 @@ const ICONS = {
       <circle cx="19" cy="17" r="3" fill="currentColor" stroke="none" />
     </>
   ),
-  // two speech bubbles
+ 
   chat: (
     <>
       <path d="M15 11a2 2 0 0 1-2 2H7l-4 3V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z" />

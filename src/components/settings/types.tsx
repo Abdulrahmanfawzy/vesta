@@ -38,3 +38,13 @@ export type Ticket = {
   created_at: string;
   updated_at: string;
 };
+
+export type TicketDetail = Ticket & {
+  category: string;
+  description: string;
+  priority: string | null;
+  type: string | null;
+  assigned_to: { id: number; name: string } | null;
+  creator: { id: number; name: string };
+  attachments?: { id: number; file_name: string; size: number; url: string }[];
+};
