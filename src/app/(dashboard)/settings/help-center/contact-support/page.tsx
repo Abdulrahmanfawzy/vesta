@@ -1,3 +1,5 @@
-export default function ContactSupportPage() {
-  return <h2 className="text-lg font-semibold">Contact Support</h2>;
+import ContactSupport from "@/components/settings/ContactSupoort"
+
+export default function ContactPage() {
+  return <ContactSupport />;
 }

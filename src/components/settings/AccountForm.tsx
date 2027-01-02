@@ -2,7 +2,8 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import ProfilePhoto from "./ProfilePhoto";
-import { getUser, updateUser, type User } from "./actions";
+import { getUser, updateUser } from "./actions";
+import type { User } from "./types";
 
 const FIELDS = [
   { name: "name", label: "Name", type: "text" },

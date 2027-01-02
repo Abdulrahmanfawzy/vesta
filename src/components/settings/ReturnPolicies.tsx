@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import UploadCard, { Upload } from "./UploadCard";
 import { getPolicies, uploadPolicy } from "./actions";
 
-// "type" is the last part of the upload URL.
+
 const POLICIES = [
   { key: "return_policy", type: "return-policy", title: "Return policy" },
   { key: "return_period", type: "return-period", title: "Return period" },
